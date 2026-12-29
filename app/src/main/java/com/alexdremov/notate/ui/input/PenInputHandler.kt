@@ -118,7 +118,7 @@ class PenInputHandler(
                         touchHelper?.setRawDrawingEnabled(false)
                     }
 
-                    EpdController.invalidate(
+                    com.alexdremov.notate.rk.OnyxCompat.invalidate(
                         view,
                         dirtyRect.left,
                         dirtyRect.top,
@@ -162,7 +162,7 @@ class PenInputHandler(
             val b = dirtyRect.bottom
 
             // Perform region-specific High Quality refresh
-            EpdController.invalidate(
+            com.alexdremov.notate.rk.OnyxCompat.invalidate(
                 view,
                 l,
                 t,
@@ -199,6 +199,10 @@ class PenInputHandler(
             refreshHandler.postDelayed(refreshRunnable, HOVER_EXIT_REFRESH_DELAY_MS)
         }
     }
+
+    fun getCurrentTool(): PenTool = currentTool
+
+    fun getCurrentScale(): Float = currentScale
 
     fun setTool(tool: PenTool) {
         if (isTemporaryEraserActive) {
@@ -264,6 +268,7 @@ class PenInputHandler(
      * Configures the Onyx TouchHelper based on the current tool and scale.
      */
     private fun updateTouchHelperTool() {
+        if (!com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) return
         val helper = touchHelper ?: return
         isLargeStrokeMode =
             PenToolConfigurator.configure(
@@ -347,7 +352,7 @@ class PenInputHandler(
         updateTouchHelperTool()
 
         // Always enter A2 mode for writing to ensure low latency and visibility of fast strokes
-        com.onyx.android.sdk.api.device.EpdDeviceManager
+        com.alexdremov.notate.rk.OnyxCompat
             .enterAnimationUpdate(true)
 
         if (currentTool.type == ToolType.ERASER) {
@@ -356,7 +361,11 @@ class PenInputHandler(
         } else if (currentTool.type != ToolType.SELECT) {
             // Standard Pen Start: Ensure Eraser Channel is DEAD
             // We skip this for SELECT because LASSO select uses the eraser channel for hardware dashed line.
-            Device.currentDevice().setEraserRawDrawingEnabled(false, TouchHelper.STROKE_STYLE_DASH)
+            if (com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) {
+                try {
+                    Device.currentDevice().setEraserRawDrawingEnabled(false, TouchHelper.STROKE_STYLE_DASH)
+                } catch (_: Throwable) {}
+            }
         }
 
         val worldPts = mapPoint(touchPoint.x, touchPoint.y)
@@ -409,14 +418,14 @@ class PenInputHandler(
         if (isIgnoringCurrentStroke) {
             isIgnoringCurrentStroke = false
             isStrokeInProgress = false
-            com.onyx.android.sdk.api.device.EpdDeviceManager
+            com.alexdremov.notate.rk.OnyxCompat
                 .exitAnimationUpdate(true)
             return
         }
 
         dwellDetector.onStop()
         // Always exit A2 mode
-        com.onyx.android.sdk.api.device.EpdDeviceManager
+        com.alexdremov.notate.rk.OnyxCompat
             .exitAnimationUpdate(true)
 
         cursorView?.hide()

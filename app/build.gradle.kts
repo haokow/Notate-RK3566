@@ -15,7 +15,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.alexdremov.notate"
+        applicationId = "com.alexdremov.notate.yunmo"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -63,7 +63,7 @@ android {
     }
 
     kotlin {
-        jvmToolchain(21)
+        jvmToolchain(17)
     }
 
     testOptions {

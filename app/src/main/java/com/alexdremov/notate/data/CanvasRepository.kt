@@ -571,7 +571,6 @@ class CanvasRepository(
                             OneTimeWorkRequest
                                 .Builder(SaveWorker::class.java)
                                 .setInputData(workData)
-                                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                                 .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS)
                                 .build()
 

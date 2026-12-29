@@ -87,11 +87,11 @@ fun ProjectListScreen(
         AlertDialog(
             modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
             onDismissRequest = { projectToManage = null },
-            title = { Text("Actions for \"${projectToManage!!.name}\"") },
+            title = { Text("操作：\"${projectToManage!!.name}\"") },
             confirmButton = {},
             dismissButton = {
                 OutlinedButton(onClick = { projectToManage = null }) {
-                    Text("Cancel")
+                    Text("取消")
                 }
             },
             text = {
@@ -103,7 +103,7 @@ fun ProjectListScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Synchronization", color = Color.Black)
+                        Text("云同步", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -115,7 +115,7 @@ fun ProjectListScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Rename", color = Color.Black)
+                        Text("重命名", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -127,7 +127,7 @@ fun ProjectListScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Remove Project", color = Color.Red)
+                        Text("移除项目", color = Color.Red)
                     }
                 }
             },
@@ -149,7 +149,7 @@ fun ProjectListScreen(
     // Rename Dialog
     if (projectToRename != null) {
         TextInputDialog(
-            title = "Rename Project",
+            title = "重命名项目",
             initialValue = projectToRename!!.name,
             confirmText = "Rename",
             onDismiss = { projectToRename = null },

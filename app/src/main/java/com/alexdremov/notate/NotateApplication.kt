@@ -32,9 +32,11 @@ class NotateApplication : Application() {
 
         logDeviceInfo()
 
-        // Initialize Onyx SDK managers
-        ResManager.init(this)
-        RxBaseAction.init(this)
+        // Initialize Onyx SDK managers (only on Onyx hardware)
+        if (com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) {
+            ResManager.init(this)
+            RxBaseAction.init(this)
+        }
 
         // Bypass hidden API restrictions for SDK functionality
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

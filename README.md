@@ -1,5 +1,7 @@
 # Notate
 
+> **云思智学 RK3566 移植版说明**：请参阅 [README_YUNSI.md](README_YUNSI.md)（分支 `yunsi-rk3566`）。
+
 [![Run Tests](https://github.com/alexdremov/notate/actions/workflows/test.yml/badge.svg)](https://github.com/alexdremov/notate/actions/workflows/test.yml)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/alexdremov/notate)](https://github.com/alexdremov/notate/releases/latest)
 

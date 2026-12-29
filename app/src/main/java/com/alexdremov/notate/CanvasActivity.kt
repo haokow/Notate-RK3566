@@ -258,8 +258,8 @@ class CanvasActivity : AppCompatActivity() {
             com.alexdremov.notate.data
                 .SyncManager(this, canvasRepository)
 
-        EpdController.setViewDefaultUpdateMode(window.decorView, UpdateMode.DU)
-        EpdController.setDisplayScheme(EpdController.SCHEME_SCRIBBLE)
+        com.alexdremov.notate.rk.OnyxCompat.setViewDefaultUpdateMode(window.decorView, UpdateMode.DU)
+        com.alexdremov.notate.rk.OnyxCompat.setDisplayScheme(EpdController.SCHEME_SCRIBBLE)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -303,7 +303,7 @@ class CanvasActivity : AppCompatActivity() {
                 if (!viewModel.isEditMode.value) {
                     viewModel.setDrawingEnabled(true)
                 }
-                com.onyx.android.sdk.api.device.EpdDeviceManager
+                com.alexdremov.notate.rk.OnyxCompat
                     .exitAnimationUpdate(true)
             }
         }
@@ -312,7 +312,7 @@ class CanvasActivity : AppCompatActivity() {
             if (!isToolbarInteractionActive) {
                 isToolbarInteractionActive = true
                 viewModel.setDrawingEnabled(false)
-                com.onyx.android.sdk.api.device.EpdDeviceManager
+                com.alexdremov.notate.rk.OnyxCompat
                     .enterAnimationUpdate(true)
             }
         }
@@ -360,6 +360,9 @@ class CanvasActivity : AppCompatActivity() {
                         isHorizontal = horizontal,
                         canvasController = binding.canvasView.getController(),
                         canvasModel = binding.canvasView.getModel(),
+                        onBackClick = {
+                            onBackPressedDispatcher.onBackPressed()
+                        },
                         onToolClick = { item: ToolbarItem, rect: ComposeRect ->
                             val androidRect =
                                 android.graphics.Rect(
@@ -912,11 +915,14 @@ class CanvasActivity : AppCompatActivity() {
                     // 1. Full Save (Blocking in this coroutine)
                     saveCanvasSuspend(commit = true)
 
-                    // 2. Trigger Sync (only after save completes)
+                    // 2. Trigger Sync (only if sync is actually configured & enabled for this project)
                     val projectId = syncManager.findProjectForFile(path)
                     if (projectId != null) {
-                        Logger.d("CanvasActivity", "Triggering background sync for project $projectId")
-                        syncManager.syncProject(projectId)
+                        val syncCfg = com.alexdremov.notate.data.SyncPreferencesManager.getProjectSyncConfig(this@CanvasActivity, projectId)
+                        if (syncCfg?.isEnabled == true) {
+                            Logger.d("CanvasActivity", "Triggering background sync for project $projectId")
+                            syncManager.syncProject(projectId)
+                        }
                     }
                 } catch (e: Exception) {
                     Logger.e("CanvasActivity", "Background save/sync failed", e)

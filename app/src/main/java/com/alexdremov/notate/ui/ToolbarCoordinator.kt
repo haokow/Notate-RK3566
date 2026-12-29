@@ -76,7 +76,7 @@ class ToolbarCoordinator(
         toolbarContainer.onDragStart = {
             cancelCollapseTimer()
             onDragStateChanged?.invoke(true)
-            EpdDeviceManager.enterAnimationUpdate(true)
+            com.alexdremov.notate.rk.OnyxCompat.enterAnimationUpdate(true)
         }
 
         toolbarContainer.onDragEnd = {
@@ -88,17 +88,17 @@ class ToolbarCoordinator(
 
             resetCollapseTimer()
             onDragStateChanged?.invoke(false)
-            EpdDeviceManager.exitAnimationUpdate(true)
+            com.alexdremov.notate.rk.OnyxCompat.exitAnimationUpdate(true)
         }
 
         toolbarContainer.onDown = {
             cancelCollapseTimer()
-            EpdDeviceManager.enterAnimationUpdate(true)
+            com.alexdremov.notate.rk.OnyxCompat.enterAnimationUpdate(true)
         }
 
         toolbarContainer.onUp = {
             resetCollapseTimer()
-            EpdDeviceManager.exitAnimationUpdate(true)
+            com.alexdremov.notate.rk.OnyxCompat.exitAnimationUpdate(true)
         }
 
         resetToTopLeft()

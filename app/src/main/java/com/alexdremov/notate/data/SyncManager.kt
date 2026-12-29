@@ -192,12 +192,9 @@ class SyncManager(
     ) {
         updateProgress(0, "Initializing...")
 
-        val config =
-            SyncPreferencesManager.getProjectSyncConfig(context, projectId)
-                ?: throw IllegalStateException("No sync configuration for project $projectId")
-
-        if (!config.isEnabled) {
-            Logger.d(TAG, "Sync disabled for $projectId")
+        val config = SyncPreferencesManager.getProjectSyncConfig(context, projectId)
+        if (config == null || !config.isEnabled) {
+            Logger.d(TAG, "Sync not configured or disabled for $projectId")
             return
         }
 

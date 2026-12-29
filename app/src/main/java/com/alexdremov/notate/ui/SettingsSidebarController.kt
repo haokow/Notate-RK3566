@@ -61,7 +61,7 @@ class SettingsSidebarController(
         val mainMenuView = LayoutInflater.from(context).inflate(R.layout.sidebar_main_menu, contentFrame, false)
         contentFrame.addView(mainMenuView)
 
-        tvTitle.text = "Settings"
+        tvTitle.text = "设置"
         btnBack.visibility = View.GONE
 
         mainMenuView.findViewById<View>(R.id.menu_item_background).setOnClickListener {

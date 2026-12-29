@@ -67,7 +67,7 @@ fun Sidebar(
         ) {
             // Projects Section
             SidebarHeader(
-                title = "Projects",
+                title = "项目",
                 actionIcon = Icons.Default.Add,
                 onActionClick = onAddProject,
             )
@@ -79,7 +79,7 @@ fun Sidebar(
                 if (projects.isEmpty()) {
                     item {
                         Text(
-                            text = "No projects",
+                            text = "暂无项目",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 12.dp, top = 8.dp),
@@ -99,7 +99,7 @@ fun Sidebar(
                 item {
                     Spacer(modifier = Modifier.height(24.dp))
                     SidebarHeader(
-                        title = "Tags",
+                        title = "标签",
                         actionIcon = Icons.Default.Add,
                         onActionClick = onManageTags,
                     )
@@ -108,7 +108,7 @@ fun Sidebar(
                 if (tags.isEmpty()) {
                     item {
                         Text(
-                            text = "No tags",
+                            text = "暂无标签",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 12.dp, top = 8.dp),
@@ -130,7 +130,7 @@ fun Sidebar(
             // Bottom Settings Area
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             SidebarItem(
-                text = "Settings",
+                text = "设置",
                 icon = Icons.Default.Settings,
                 isSelected = false,
                 onClick = onSettingsClick,

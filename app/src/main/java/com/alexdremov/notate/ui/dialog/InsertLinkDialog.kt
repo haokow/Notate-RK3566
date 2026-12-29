@@ -179,7 +179,7 @@ class InsertLinkDialog(
         // EPD Optimization: Force refresh on show
         window?.decorView?.post {
             EpdFastModeController.exitFastMode()
-            EpdController.invalidate(window?.decorView, UpdateMode.GC)
+            window?.decorView?.let { com.alexdremov.notate.rk.OnyxCompat.invalidate(it, UpdateMode.GC) }
         }
     }
 

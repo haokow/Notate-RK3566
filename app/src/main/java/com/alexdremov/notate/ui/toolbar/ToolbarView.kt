@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
@@ -69,6 +70,7 @@ fun MainToolbar(
     onToolClick: (ToolbarItem, Rect) -> Unit,
     onActionClick: (ActionType) -> Unit,
     onOpenSidebar: () -> Unit,
+    onBackClick: (() -> Unit)? = null,
     onToolbarExpandStart: () -> Unit = {},
     onToolbarExpanded: () -> Unit = {},
     onToolbarCollapsed: () -> Unit = {},
@@ -218,6 +220,14 @@ fun MainToolbar(
                                 onInteraction = onInteraction,
                             )
                         }
+                        if (onBackClick != null && !isEditMode) {
+                            BackButton(onClick = {
+                                if (canProcessClick()) {
+                                    onInteraction()
+                                    onBackClick()
+                                }
+                            })
+                        }
                         DraggableItems(
                             items = localItems,
                             draggingItem = draggingItem,
@@ -324,6 +334,14 @@ fun MainToolbar(
                                 onCollapse = { isCollapsed = true },
                                 onInteraction = onInteraction,
                             )
+                        }
+                        if (onBackClick != null && !isEditMode) {
+                            BackButton(onClick = {
+                                if (canProcessClick()) {
+                                    onInteraction()
+                                    onBackClick()
+                                }
+                            })
                         }
                         DraggableItems(
                             items = localItems,
@@ -659,6 +677,23 @@ fun ToolbarItemWrapper(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun BackButton(onClick: () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .size(48.dp)
+                .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "返回主页",
+            tint = Color.Black,
+        )
     }
 }
 

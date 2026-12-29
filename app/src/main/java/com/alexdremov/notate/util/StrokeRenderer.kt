@@ -325,7 +325,7 @@ object StrokeRenderer {
         if (maxObserved > 0f && maxObserved <= 1.0f) {
             return 1.0f
         }
-        val hwMax = EpdController.getMaxTouchPressure()
+        val hwMax = com.alexdremov.notate.rk.OnyxCompat.getMaxTouchPressure()
         return if (hwMax <= 0f) 4096f else hwMax
     }
 

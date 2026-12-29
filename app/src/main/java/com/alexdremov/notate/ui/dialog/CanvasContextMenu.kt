@@ -78,7 +78,7 @@ class CanvasContextMenu(
         // Force EPD Refresh
         EpdFastModeController.exitFastMode()
         parent.post {
-            EpdController.invalidate(view, UpdateMode.GC)
+            com.alexdremov.notate.rk.OnyxCompat.invalidate(view, UpdateMode.GC)
         }
     }
 

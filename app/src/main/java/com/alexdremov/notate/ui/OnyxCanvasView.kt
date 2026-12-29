@@ -56,6 +56,7 @@ class OnyxCanvasView
         private val debugRamHistory = LinkedList<Float>()
         private val MAX_RAM_HISTORY_POINTS = 60
         private var touchHelper: TouchHelper? = null
+        private var rkStylusBridge: com.alexdremov.notate.rk.RkStylusBridge? = null
         private val canvasModel = InfiniteCanvasModel()
         private val canvasRenderer = CanvasRenderer(canvasModel, context.applicationContext, viewScope) { invalidateCanvas() }
         private val canvasController = CanvasControllerImpl(context.applicationContext, canvasModel, canvasRenderer)
@@ -86,13 +87,16 @@ class OnyxCanvasView
                 onScaleChanged = { updateTouchHelperTool() },
                 onInteractionStart = {
                     touchHelper?.setRawDrawingEnabled(false)
-                    EpdController.setScreenHandWritingPenState(this, EpdPenManager.PEN_PAUSE)
+                    rkStylusBridge?.setRawDrawingEnabled(false)
+                    rkStylusBridge?.clearPreviewOverlay()
+                    com.alexdremov.notate.rk.OnyxCompat.setScreenHandWritingPenState(this, EpdPenManager.PEN_PAUSE)
                     canvasRenderer.setInteracting(true)
                 },
                 onInteractionEnd = {
                     canvasRenderer.setInteracting(false)
                     touchHelper?.setRawDrawingEnabled(true)
-                    EpdController.setScreenHandWritingPenState(this, EpdPenManager.PEN_DRAWING)
+                    rkStylusBridge?.setRawDrawingEnabled(true)
+                    com.alexdremov.notate.rk.OnyxCompat.setScreenHandWritingPenState(this, EpdPenManager.PEN_DRAWING)
                     updateTouchHelperTool()
                 },
                 lastStrokeEndTimeProvider = { lastStrokeEndTime },
@@ -208,7 +212,11 @@ class OnyxCanvasView
                     onStrokeStarted = { onStrokeStarted?.invoke() },
                     onStrokeFinished = {
                         minimapDrawer?.setDirty()
+                        val t0 = android.os.SystemClock.uptimeMillis()
                         drawContent()
+                        val dt = android.os.SystemClock.uptimeMillis() - t0
+                        android.util.Log.d("RkStylusBridge", "Notate drawContent() after stroke took ${dt}ms")
+                        rkStylusBridge?.clearPreviewOverlayIfIdle()
                         onContentChanged?.invoke()
                     },
                 )
@@ -229,6 +237,7 @@ class OnyxCanvasView
         ) {
             super.onSizeChanged(w, h, oldw, oldh)
             viewportInteractor.setViewWidth(w)
+            rkStylusBridge?.onSizeChanged(w, h)
         }
 
         private fun setupGestureDetectors() {
@@ -539,8 +548,10 @@ class OnyxCanvasView
         }
 
         override fun surfaceDestroyed(holder: SurfaceHolder) {
-            EpdController.leaveScribbleMode(this)
+            com.alexdremov.notate.rk.OnyxCompat.leaveScribbleMode(this)
             touchHelper?.closeRawDrawing()
+            rkStylusBridge?.destroy()
+            rkStylusBridge = null
         }
 
         private fun invalidateCanvas() {
@@ -654,7 +665,7 @@ class OnyxCanvasView
                     if (mode == UpdateMode.GC) {
                         performHardRefresh()
                     } else {
-                        EpdController.invalidate(this@OnyxCanvasView, mode)
+                        com.alexdremov.notate.rk.OnyxCompat.invalidate(this@OnyxCanvasView, mode)
                     }
                 }
             }
@@ -740,7 +751,9 @@ class OnyxCanvasView
                 // Keep touchHelper active but disable hardware inking to maintain palm rejection
                 touchHelper?.setRawDrawingRenderEnabled(false)
                 touchHelper?.setRawDrawingEnabled(false)
-                EpdController.setScreenHandWritingPenState(this, EpdPenManager.PEN_PAUSE)
+                rkStylusBridge?.setRawDrawingEnabled(false)
+                rkStylusBridge?.clearPreviewOverlay()
+                com.alexdremov.notate.rk.OnyxCompat.setScreenHandWritingPenState(this, EpdPenManager.PEN_PAUSE)
             }
         }
 
@@ -855,20 +868,43 @@ class OnyxCanvasView
         }
 
         private fun performHardRefresh() {
+            if (!com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) {
+                drawContent()
+                rkStylusBridge?.refreshOverlayFullScreen()
+                return
+            }
             val wasEnabled = touchHelper?.isRawDrawingInputEnabled() == true
             if (wasEnabled) {
                 touchHelper?.setRawDrawingEnabled(false)
-                EpdController.setScreenHandWritingPenState(this, EpdPenManager.PEN_PAUSE)
+                com.alexdremov.notate.rk.OnyxCompat.setScreenHandWritingPenState(this, EpdPenManager.PEN_PAUSE)
             }
-            EpdController.invalidate(this, UpdateMode.GC)
+            com.alexdremov.notate.rk.OnyxCompat.invalidate(this, UpdateMode.GC)
             if (wasEnabled) {
                 updateTouchHelperTool()
-                EpdController.setScreenHandWritingPenState(this, EpdPenManager.PEN_DRAWING)
+                com.alexdremov.notate.rk.OnyxCompat.setScreenHandWritingPenState(this, EpdPenManager.PEN_DRAWING)
                 touchHelper?.setRawDrawingEnabled(true)
             }
         }
 
         private fun setupTouchHelper() {
+            if (!com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) {
+                if (rkStylusBridge == null) {
+                    rkStylusBridge =
+                        com.alexdremov.notate.rk.RkStylusBridge(context, this, penInputHandler).apply {
+                            start()
+                            if (width > 0 && height > 0) {
+                                onSizeChanged(width, height)
+                            }
+                        }
+                } else {
+                    rkStylusBridge?.setRawDrawingEnabled(!isReadOnly)
+                    if (width > 0 && height > 0) {
+                        rkStylusBridge?.onSizeChanged(width, height)
+                    }
+                }
+                updateTouchHelperTool()
+                return
+            }
             var isFirstInit = false
             if (touchHelper == null) {
                 // Revert to Mode 2 (true) which handles surface interactions better for panning
@@ -892,8 +928,8 @@ class OnyxCanvasView
                 // Instead, we use setSingleRegionMode() which is crucial for fast stroke capture in SFTouchRender.
                 setSingleRegionMode()
 
-                EpdController.enterScribbleMode(this@OnyxCanvasView)
-                EpdController.setScreenHandWritingPenState(this@OnyxCanvasView, EpdPenManager.PEN_DRAWING)
+                com.alexdremov.notate.rk.OnyxCompat.enterScribbleMode(this@OnyxCanvasView)
+                com.alexdremov.notate.rk.OnyxCompat.setScreenHandWritingPenState(this@OnyxCanvasView, EpdPenManager.PEN_DRAWING)
             }
             if (isFirstInit) {
                 performHardRefresh()
@@ -917,7 +953,7 @@ class OnyxCanvasView
             drawContent()
 
             // Use DU for fast visual update after undo/redo instead of full GC refresh
-            EpdController.invalidate(this, UpdateMode.DU)
+            com.alexdremov.notate.rk.OnyxCompat.invalidate(this, UpdateMode.DU)
         }
 
         fun notifyStrokeFinished() {

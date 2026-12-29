@@ -49,7 +49,7 @@ fun RemoteStorageListDialog(
     AlertDialog(
         modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
         onDismissRequest = onDismiss,
-        title = { Text("Known Storages") },
+        title = { Text("已配置的云存储") },
         text = {
             Column(modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
                 LazyColumn(modifier = Modifier.weight(1f)) {
@@ -81,13 +81,13 @@ fun RemoteStorageListDialog(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Add Storage")
+                    Text("添加存储")
                 }
             }
         },
         confirmButton = {
             OutlinedButton(onClick = onDismiss) {
-                Text("Close")
+                Text("关闭")
             }
         },
     )
@@ -150,18 +150,18 @@ fun EditRemoteStorageDialog(
     AlertDialog(
         modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
         onDismissRequest = onDismiss,
-        title = { Text(if (storage == null) "Add Storage" else "Edit Storage") },
+        title = { Text(if (storage == null) "添加云存储" else "编辑云存储") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Storage Name (e.g. My Nextcloud)") },
+                    label = { Text("名称（如：坚果云）") },
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Type", style = MaterialTheme.typography.titleSmall)
+                Text("类型", style = MaterialTheme.typography.titleSmall)
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = type == RemoteStorageType.WEBDAV, onClick = { type = RemoteStorageType.WEBDAV })
@@ -176,19 +176,19 @@ fun EditRemoteStorageDialog(
                     OutlinedTextField(
                         value = baseUrl,
                         onValueChange = { baseUrl = it },
-                        label = { Text("Base URL") },
+                        label = { Text("服务器地址 (Base URL)") },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Username") },
+                        label = { Text("用户名 / 邮箱") },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password / App Password") },
+                        label = { Text("密码 / 应用专用密码") },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -260,7 +260,7 @@ fun EditRemoteStorageDialog(
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.Black)
                             Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Text("Test Connection")
+                        Text("测试连接")
                     }
 
                     testStatus?.let {
@@ -290,12 +290,12 @@ fun EditRemoteStorageDialog(
                 },
                 enabled = type != RemoteStorageType.GOOGLE_DRIVE || username.isNotBlank(),
             ) {
-                Text("Save")
+                Text("保存")
             }
         },
         dismissButton = {
             OutlinedButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("取消")
             }
         },
     )
@@ -318,7 +318,7 @@ fun ProjectSyncConfigDialog(
     AlertDialog(
         modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
         onDismissRequest = onDismiss,
-        title = { Text("Project Synchronization") },
+        title = { Text("项目云同步设置") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -331,19 +331,19 @@ fun ProjectSyncConfigDialog(
                             syncConfig = updated
                         },
                     )
-                    Text("Enable Synchronization")
+                    Text("启用云同步")
                 }
 
                 Divider(modifier = Modifier.padding(vertical = 8.dp))
 
-                Text("Remote Storage", style = MaterialTheme.typography.titleSmall)
+                Text("远程存储", style = MaterialTheme.typography.titleSmall)
                 val selectedStorage = storages.find { it.id == syncConfig?.remoteStorageId }
 
                 OutlinedButton(
                     onClick = { showStorageList = true },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(selectedStorage?.name ?: "Select Storage...")
+                    Text(selectedStorage?.name ?: "请选择云存储...")
                 }
 
                 if (syncConfig?.isEnabled == true) {
@@ -355,7 +355,7 @@ fun ProjectSyncConfigDialog(
                             SyncPreferencesManager.updateProjectSyncConfig(context, updated)
                             syncConfig = updated
                         },
-                        label = { Text("Remote Directory Path") },
+                        label = { Text("远程目录路径") },
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -368,7 +368,7 @@ fun ProjectSyncConfigDialog(
                                 syncConfig = updated
                             },
                         )
-                        Text("Upload PDF alongside .notate files")
+                        Text("同时上传 PDF 副本（与 .notate 源文件并行）")
                     }
 
                     if (syncConfig?.lastSyncTimestamp != 0L) {
@@ -387,12 +387,12 @@ fun ProjectSyncConfigDialog(
             Row {
                 if (syncConfig?.isEnabled == true && syncConfig?.remoteStorageId?.isNotBlank() == true) {
                     OutlinedButton(onClick = onSyncNow) {
-                        Text("Sync Now")
+                        Text("立即同步")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 OutlinedButton(onClick = onDismiss) {
-                    Text("Done")
+                    Text("完成")
                 }
             }
         },

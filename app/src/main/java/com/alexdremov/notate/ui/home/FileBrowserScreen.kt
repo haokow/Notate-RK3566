@@ -107,11 +107,11 @@ fun FileBrowserScreen(
         AlertDialog(
             modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
             onDismissRequest = { managingItemPath = null },
-            title = { Text("Actions for \"${currentItem.name}\"") },
+            title = { Text("操作：\"${currentItem.name}\"") },
             confirmButton = {},
             dismissButton = {
                 OutlinedButton(onClick = { managingItemPath = null }) {
-                    Text("Close")
+                    Text("关闭")
                 }
             },
             text = {
@@ -123,7 +123,7 @@ fun FileBrowserScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Rename", color = Color.Black)
+                        Text("重命名", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -135,7 +135,7 @@ fun FileBrowserScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Duplicate", color = Color.Black)
+                        Text("复制副本", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -147,12 +147,12 @@ fun FileBrowserScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Delete", color = Color.Red)
+                        Text("删除", color = Color.Red)
                     }
 
                     if (currentItem is CanvasItem && allTags.isNotEmpty()) {
                         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                        Text("Tags", style = MaterialTheme.typography.titleMedium)
+                        Text("标签", style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))
 
                         FlowRow(
@@ -198,7 +198,7 @@ fun FileBrowserScreen(
     // Rename Dialog
     if (itemToRename != null) {
         TextInputDialog(
-            title = "Rename \"${itemToRename!!.name}\"",
+            title = "重命名 \"${itemToRename!!.name}\"",
             initialValue = itemToRename!!.name,
             confirmText = "Rename",
             onDismiss = { itemToRename = null },

@@ -82,7 +82,7 @@ class PenSettingsPopup(
         com.alexdremov.notate.util.EpdFastModeController
             .exitFastMode()
         view.post {
-            EpdController.invalidate(view, UpdateMode.GC)
+            com.alexdremov.notate.rk.OnyxCompat.invalidate(view, UpdateMode.GC)
         }
     }
 

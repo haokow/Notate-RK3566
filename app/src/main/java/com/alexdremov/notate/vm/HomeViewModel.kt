@@ -54,7 +54,7 @@ class HomeViewModel(
     private val _breadcrumbs = MutableStateFlow<List<BreadcrumbItem>>(emptyList())
     val breadcrumbs: StateFlow<List<BreadcrumbItem>> = _breadcrumbs.asStateFlow()
 
-    private val _title = MutableStateFlow("My Projects")
+    private val _title = MutableStateFlow("我的项目")
     val title: StateFlow<String> = _title.asStateFlow()
 
     // --- State: Tags ---
@@ -277,7 +277,7 @@ class HomeViewModel(
 
         val project = _currentProject.value
         if (project == null) {
-            _title.value = "My Projects"
+            _title.value = "我的项目"
             return
         }
 
@@ -608,6 +608,35 @@ class HomeViewModel(
             if (path != null) {
                 loadBrowserItems(_currentPath.value)
                 onSuccess(path)
+            }
+        }
+    }
+
+    fun importPdf(
+        pdfUri: Uri,
+        onProgress: (current: Int, total: Int) -> Unit,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        val repo = repository ?: run {
+            onError("请先选择一个项目")
+            return
+        }
+        viewModelScope.launch {
+            val path =
+                com.alexdremov.notate.pdf.PdfImporter.importPdfToCanvas(
+                    context = getApplication(),
+                    pdfUri = pdfUri,
+                    projectRepository = repo,
+                    canvasRepository = canvasRepository,
+                    currentFolderPath = _currentPath.value,
+                    onProgress = onProgress,
+                )
+            if (path != null) {
+                loadBrowserItems(_currentPath.value)
+                onSuccess(path)
+            } else {
+                onError("导入 PDF 失败，请检查文件是否损坏或受密码保护")
             }
         }
     }

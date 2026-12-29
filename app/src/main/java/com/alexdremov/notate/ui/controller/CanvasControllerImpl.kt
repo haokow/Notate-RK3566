@@ -182,13 +182,22 @@ class CanvasControllerImpl(
     override suspend fun getItemAt(
         x: Float,
         y: Float,
-    ): CanvasItem? = model.hitTest(x, y, 20f)
+    ): CanvasItem? {
+        val hit = model.hitTest(x, y, 20f)
+        if (hit is CanvasImage && hit.zIndex <= com.alexdremov.notate.pdf.PdfImporter.LOCKED_BG_Z_THRESHOLD) {
+            return null
+        }
+        return hit
+    }
 
     override suspend fun getItemsInRect(rect: RectF): List<CanvasItem> =
         withContext(Dispatchers.Default) {
             val result = ArrayList<CanvasItem>()
 
             model.visitItemsInRect(rect) { item ->
+                if (item is CanvasImage && item.zIndex <= com.alexdremov.notate.pdf.PdfImporter.LOCKED_BG_Z_THRESHOLD) {
+                    return@visitItemsInRect
+                }
                 val matches =
                     if (rect.contains(item.bounds)) {
                         true
@@ -216,6 +225,9 @@ class CanvasControllerImpl(
             val result = ArrayList<CanvasItem>()
 
             model.visitItemsInRect(bounds) { item ->
+                if (item is CanvasImage && item.zIndex <= com.alexdremov.notate.pdf.PdfImporter.LOCKED_BG_Z_THRESHOLD) {
+                    return@visitItemsInRect
+                }
                 if (!bounds.contains(item.bounds)) return@visitItemsInRect
 
                 val matches =

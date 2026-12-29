@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // Use fast animation mode for the menu UI
-        EpdDeviceManager.enterAnimationUpdate(true)
+        com.alexdremov.notate.rk.OnyxCompat.enterAnimationUpdate(true)
 
         // Handle incoming intent (e.g. from File Manager)
         handleIntent(intent)
@@ -85,13 +85,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        EpdDeviceManager.enterAnimationUpdate(true)
+        com.alexdremov.notate.rk.OnyxCompat.enterAnimationUpdate(true)
         viewModel.refresh()
     }
 
     override fun onPause() {
         super.onPause()
-        EpdDeviceManager.exitAnimationUpdate(true)
+        com.alexdremov.notate.rk.OnyxCompat.exitAnimationUpdate(true)
     }
 }
 
@@ -150,6 +150,38 @@ fun MainScreen(
 
     // Temporary state for Project Creation flow
     var pendingProjectName by remember { mutableStateOf<String?>(null) }
+
+    // PDF Import State
+    var isImportingPdf by remember { mutableStateOf(false) }
+    var pdfImportProgress by remember { mutableStateOf(Pair(0, 0)) }
+
+    val pdfPicker =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                isImportingPdf = true
+                pdfImportProgress = Pair(0, 0)
+                viewModel.importPdf(
+                    pdfUri = uri,
+                    onProgress = { cur, total ->
+                        pdfImportProgress = Pair(cur, total)
+                    },
+                    onSuccess = { path ->
+                        isImportingPdf = false
+                        val intent =
+                            Intent(context, CanvasActivity::class.java).apply {
+                                putExtra("CANVAS_PATH", path)
+                            }
+                        context.startActivity(intent)
+                    },
+                    onError = { msg ->
+                        isImportingPdf = false
+                        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+                    },
+                )
+            }
+        }
 
     // Folder Picker for "Add Project"
     val projectLocationPicker =
@@ -266,11 +298,14 @@ fun MainScreen(
 
                             // Browser Actions
                             if (currentProject != null && selectedTag == null) {
+                                IconButton(onClick = { pdfPicker.launch(arrayOf("application/pdf")) }) {
+                                    Icon(Icons.Filled.PictureAsPdf, contentDescription = "导入 PDF")
+                                }
                                 IconButton(onClick = { showNameDialog = DialogType.CREATE_FOLDER }) {
-                                    Icon(Icons.Filled.CreateNewFolder, contentDescription = "New Folder")
+                                    Icon(Icons.Filled.CreateNewFolder, contentDescription = "新建文件夹")
                                 }
                                 IconButton(onClick = { showNameDialog = DialogType.CREATE_CANVAS }) {
-                                    Icon(Icons.Filled.Edit, contentDescription = "New Canvas")
+                                    Icon(Icons.Filled.Edit, contentDescription = "新建画布")
                                 }
                             }
                         } else {
@@ -296,7 +331,7 @@ fun MainScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = if (lockedProjectId != null) "Loading project..." else "Select a project from the sidebar",
+                            text = if (lockedProjectId != null) "正在加载项目..." else "请在左侧选择一个项目",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -408,11 +443,11 @@ fun MainScreen(
         AlertDialog(
             modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
             onDismissRequest = { projectToManage = null },
-            title = { Text("Actions for \"${manageTarget.name}\"") },
+            title = { Text("操作：\"${manageTarget.name}\"") },
             confirmButton = {},
             dismissButton = {
                 OutlinedButton(onClick = { projectToManage = null }) {
-                    Text("Close")
+                    Text("关闭")
                 }
             },
             text = {
@@ -424,7 +459,7 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Synchronization", color = Color.Black)
+                        Text("云同步", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -436,7 +471,7 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Rename", color = Color.Black)
+                        Text("重命名", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -448,7 +483,7 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Remove Project", color = Color.Red)
+                        Text("移除项目", color = Color.Red)
                     }
                 }
             },
@@ -470,7 +505,7 @@ fun MainScreen(
     val renameTarget = projectToRename
     if (renameTarget != null) {
         TextInputDialog(
-            title = "Rename Project",
+            title = "重命名项目",
             initialValue = renameTarget.name,
             confirmText = "Rename",
             onDismiss = { projectToRename = null },
@@ -545,6 +580,22 @@ fun MainScreen(
         )
     }
 
+    if (isImportingPdf) {
+        AlertDialog(
+            modifier = Modifier.border(2.dp, Color.Black, RoundedCornerShape(28.dp)),
+            onDismissRequest = {},
+            title = { Text("正在导入 PDF") },
+            text = {
+                val (cur, total) = pdfImportProgress
+                Text(
+                    if (total > 0) "正在渲染第 $cur / $total 页，请稍候..." else "正在解析 PDF 文档...",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {},
+        )
+    }
+
     when (showNameDialog) {
         DialogType.MANAGE_TAGS -> {
             ManageTagsDialog(
@@ -574,7 +625,7 @@ fun MainScreen(
 
         DialogType.ADD_PROJECT, DialogType.CREATE_FOLDER -> {
             TextInputDialog(
-                title = if (showNameDialog == DialogType.ADD_PROJECT) "New Project" else "New Folder",
+                title = if (showNameDialog == DialogType.ADD_PROJECT) "新建项目" else "新建文件夹",
                 onDismiss = { showNameDialog = null },
                 onConfirm = { name ->
                     if (showNameDialog == DialogType.ADD_PROJECT) {

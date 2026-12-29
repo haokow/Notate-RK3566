@@ -72,7 +72,7 @@ fun SettingsDialog(
         confirmButton = {},
         dismissButton = {
             OutlinedButton(onClick = onDismiss) {
-                Text("Close")
+                Text("关闭")
             }
         },
         title = {
@@ -90,7 +90,7 @@ fun SettingsDialog(
                 Text(
                     text =
                         when (currentScreen) {
-                            SettingsScreen.MAIN -> "Settings"
+                            SettingsScreen.MAIN -> "设置"
                             SettingsScreen.INPUT -> "Input & Gestures"
                             SettingsScreen.INTERFACE -> "Interface"
                             SettingsScreen.PDF -> "PDF Export"
@@ -110,32 +110,32 @@ fun SettingsDialog(
                 when (currentScreen) {
                     SettingsScreen.MAIN -> {
                         SettingsMenuItem(
-                            title = "Synchronization",
-                            subtitle = "Cloud storage and sync options",
+                            title = "云同步",
+                            subtitle = "云存储与同步选项",
                             icon = Icons.Default.CloudSync,
                             onClick = onOpenSync,
                         )
                         SettingsMenuItem(
-                            title = "Input & Gestures",
-                            subtitle = "Pen behavior, shapes, and eraser",
+                            title = "输入与手势",
+                            subtitle = "画笔行为、图形规整与橡皮擦",
                             icon = Icons.Default.Brush,
                             onClick = { currentScreen = SettingsScreen.INPUT },
                         )
                         SettingsMenuItem(
-                            title = "Interface",
-                            subtitle = "Toolbar and visual settings",
+                            title = "界面",
+                            subtitle = "工具栏与显示设置",
                             icon = Icons.Default.ViewQuilt,
                             onClick = { currentScreen = SettingsScreen.INTERFACE },
                         )
                         SettingsMenuItem(
-                            title = "PDF Export",
-                            subtitle = "Quality and scale settings",
+                            title = "PDF 导出",
+                            subtitle = "清晰度与缩放设置",
                             icon = Icons.Default.PictureAsPdf,
                             onClick = { currentScreen = SettingsScreen.PDF },
                         )
                         SettingsMenuItem(
-                            title = "About",
-                            subtitle = "Version and app info",
+                            title = "关于",
+                            subtitle = "版本与应用信息",
                             icon = Icons.Default.Info,
                             onClick = { currentScreen = SettingsScreen.ABOUT },
                         )

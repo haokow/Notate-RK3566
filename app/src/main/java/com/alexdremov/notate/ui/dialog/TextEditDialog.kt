@@ -96,12 +96,12 @@ class TextEditDialog(
     override fun onStart() {
         super.onStart()
         // Enter animation mode for responsive typing on E-Ink
-        EpdDeviceManager.enterAnimationUpdate(true)
+        com.alexdremov.notate.rk.OnyxCompat.enterAnimationUpdate(true)
     }
 
     override fun onStop() {
         super.onStop()
-        EpdDeviceManager.exitAnimationUpdate(true)
+        com.alexdremov.notate.rk.OnyxCompat.exitAnimationUpdate(true)
     }
 
     override fun dismiss() {

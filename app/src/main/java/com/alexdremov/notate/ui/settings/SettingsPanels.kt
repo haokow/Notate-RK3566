@@ -46,14 +46,14 @@ fun InputSettingsPanel(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SettingsToggle(
-            title = "Scribble to Erase",
+            title = "涂抹擦除",
             checked = state.scribbleEnabled,
             onCheckedChange = onScribbleChange,
         )
         HorizontalDivider()
 
         SettingsToggle(
-            title = "Shape Perfection",
+            title = "图形规整",
             checked = state.shapeEnabled,
             onCheckedChange = onShapeChange,
         )
@@ -61,7 +61,7 @@ fun InputSettingsPanel(
         if (state.shapeEnabled) {
             Column(Modifier.padding(start = 16.dp)) {
                 Text(
-                    text = "Hold stylus (${state.shapeDelay.toLong()} ms)",
+                    text = "停顿识别延迟 (${state.shapeDelay.toLong()} ms)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -81,12 +81,12 @@ fun InputSettingsPanel(
 
         HorizontalDivider()
         SettingsToggle(
-            title = "Angle Snapping",
+            title = "角度吸附",
             checked = state.angleSnapping,
             onCheckedChange = onAngleChange,
         )
         SettingsToggle(
-            title = "Axis Locking",
+            title = "轴向锁定",
             checked = state.axisLocking,
             onCheckedChange = onAxisChange,
         )
@@ -102,7 +102,7 @@ fun InterfaceSettingsPanel(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SettingsToggle(
-            title = "Collapsible Toolbar",
+            title = "工具栏自动折叠",
             checked = state.collapsibleToolbar,
             onCheckedChange = onCollapsibleChange,
         )
@@ -110,7 +110,7 @@ fun InterfaceSettingsPanel(
         if (state.collapsibleToolbar) {
             Column(Modifier.padding(start = 16.dp)) {
                 Text(
-                    text = "Collapse after %.1fs".format(state.collapseTimeout / 1000f),
+                    text = "%.1f 秒后自动折叠".format(state.collapseTimeout / 1000f),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -167,11 +167,11 @@ fun PdfSettingsPanel(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
-            text = "PDF Export Scale: %.1fx".format(state.exportScale),
+            text = "PDF 导出缩放: %.1fx".format(state.exportScale),
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
-            text = "Higher scale improves quality but increases file size.",
+            text = "缩放越高越清晰，但文件体积也会更大。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -191,7 +191,7 @@ fun PdfSettingsPanel(
         if (showSyncSettings) {
             HorizontalDivider()
             Text(
-                text = "Sync PDF Type",
+                text = "同步 PDF 类型",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,7 +203,7 @@ fun PdfSettingsPanel(
                         selected = state.syncPdfType == "VECTOR",
                         onClick = { onSyncTypeChange("VECTOR") },
                     )
-                    Text("Vector")
+                    Text("矢量 (Vector)")
                 }
                 Spacer(Modifier.width(16.dp))
                 Row(
@@ -214,11 +214,11 @@ fun PdfSettingsPanel(
                         selected = state.syncPdfType == "BITMAP",
                         onClick = { onSyncTypeChange("BITMAP") },
                     )
-                    Text("Bitmap")
+                    Text("位图 (Bitmap)")
                 }
             }
             Text(
-                text = if (state.syncPdfType == "VECTOR") "Smaller size, infinite zoom." else "Better for complex brushes.",
+                text = if (state.syncPdfType == "VECTOR") "体积更小，无限放大不糊。" else "更适合复杂笔刷与叠色。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

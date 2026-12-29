@@ -592,7 +592,7 @@ object PdfExporter {
             }
 
             else -> {
-                val hwMax = EpdController.getMaxTouchPressure()
+                val hwMax = com.alexdremov.notate.rk.OnyxCompat.getMaxTouchPressure()
                 if (hwMax <= 0f) 4096f else hwMax
             }
         }

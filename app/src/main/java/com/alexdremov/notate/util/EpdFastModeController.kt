@@ -45,6 +45,7 @@ object EpdFastModeController {
     }
 
     fun enterFastMode() {
+        if (!com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) return
         initReflection()
         try {
             // Enable Turbo
@@ -60,6 +61,7 @@ object EpdFastModeController {
     }
 
     fun exitFastMode() {
+        if (!com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) return
         initReflection()
         try {
             // Clear Transient Update

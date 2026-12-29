@@ -217,7 +217,7 @@ object CanvasSerializer {
      */
     private val cachedMaxPressure: Float by lazy {
         try {
-            val sys = EpdController.getMaxTouchPressure()
+            val sys = com.alexdremov.notate.rk.OnyxCompat.getMaxTouchPressure()
             if (sys > 0f) sys else 4096f
         } catch (e: Throwable) {
             // Non-Onyx environment (Robolectric, other devices)

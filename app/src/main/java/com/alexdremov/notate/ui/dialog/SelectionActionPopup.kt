@@ -61,7 +61,7 @@ class SelectionActionPopup(
         // Force refresh for E-Ink
         EpdFastModeController.exitFastMode()
         binding.root.post {
-            EpdController.invalidate(binding.root, UpdateMode.GC)
+            com.alexdremov.notate.rk.OnyxCompat.invalidate(binding.root, UpdateMode.GC)
         }
     }
 
