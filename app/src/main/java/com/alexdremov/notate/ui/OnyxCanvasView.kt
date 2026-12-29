@@ -212,10 +212,7 @@ class OnyxCanvasView
                     onStrokeStarted = { onStrokeStarted?.invoke() },
                     onStrokeFinished = {
                         minimapDrawer?.setDirty()
-                        val t0 = android.os.SystemClock.uptimeMillis()
                         drawContent()
-                        val dt = android.os.SystemClock.uptimeMillis() - t0
-                        android.util.Log.d("RkStylusBridge", "Notate drawContent() after stroke took ${dt}ms")
                         rkStylusBridge?.clearPreviewOverlayIfIdle()
                         onContentChanged?.invoke()
                     },

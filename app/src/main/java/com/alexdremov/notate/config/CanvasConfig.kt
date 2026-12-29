@@ -16,13 +16,13 @@ object CanvasConfig {
     const val MIN_ZOOM_LEVEL = -10
     const val MAX_ZOOM_LEVEL = 10
     const val LOD_BIAS = 0.0f // Switch to lower resolution sooner
-    const val CACHE_MEMORY_PERCENT = 0.50 // of heap
-    const val IMAGE_CACHE_MEMORY_PERCENT = 0.10 // of heap
-    const val REGIONS_CACHE_MEMORY_PERCENT = 0.30 // of heap
-    const val IMAGE_METADATA_CACHE_SIZE = 200
-    const val ERROR_CACHE_SIZE = 100
+    const val CACHE_MEMORY_PERCENT = 0.14 // Tuned for 2GB RAM e-ink devices (RK3566)
+    const val IMAGE_CACHE_MEMORY_PERCENT = 0.06 // of heap
+    const val REGIONS_CACHE_MEMORY_PERCENT = 0.15 // of heap
+    const val IMAGE_METADATA_CACHE_SIZE = 100
+    const val ERROR_CACHE_SIZE = 50
     const val NEIGHBOR_PRECACHE_THRESHOLD_PERCENT = 0.9
-    const val NEIGHBOR_COUNT = 2
+    const val NEIGHBOR_COUNT = 1
     val THREAD_POOL_SIZE = Runtime.getRuntime().availableProcessors()
     const val THUMBNAIL_RESOLUTION = 2048f
 

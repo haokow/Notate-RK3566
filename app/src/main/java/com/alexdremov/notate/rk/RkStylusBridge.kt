@@ -221,9 +221,6 @@ class RkStylusBridge(
                 curY = y
                 lastEventTimeMs = now
                 smoothedPressure = normP
-                val tool = penInputHandler.getCurrentTool()
-                val liveScale = scaleProvider()
-                Log.d(TAG, "StrokeDOWN style=${tool.strokeType} toolW=${tool.width} scale=$liveScale rawP=${event.pressure} normP=$normP")
                 try {
                     penInputHandler.onBeginRawDrawing(isEraser, tp)
                 } catch (t: Throwable) {
