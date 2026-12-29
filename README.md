@@ -2,7 +2,7 @@
 
 **专为云思智学电纸书（Rockchip RK3566 / Android 11 / 1404×1872）适配的高性能全矢量手写笔记与 PDF 批注应用**
 
-> 本仓库基于优秀开源项目 [alexdremov/notate](https://github.com/alexdremov/notate)（MIT License）移植，分支为 `yunsi-rk3566`。原版针对 Onyx Boox 设计，本分支将其硬件手写层移植适配到云思智学原厂 `libhandwriting_jni.so` 驱动，并新增中文汉化、导入 PDF 批注、返回主页按钮与多项 Android 11 稳定性修复。
+> 本仓库基于优秀开源项目 [alexdremov/notate](https://github.com/alexdremov/notate)（MIT License）移植。原版针对 Onyx Boox 设计，本仓库将其硬件手写层移植适配到云思智学原厂 `libhandwriting_jni.so` 驱动，并新增中文汉化、导入 PDF 批注、返回主页按钮与多项 Android 11 稳定性修复。
 
 <p align="center"><img width="50%" src="assets/infinite.jpeg"><img width="50%" src="assets/finite.jpeg"></p>
 
@@ -81,8 +81,8 @@
 ### 编译步骤
 
 ```bash
-git clone -b yunsi-rk3566 git@github.com:haokow/notate.git
-cd notate
+git clone git@github.com:haokow/Notate-RK3566.git
+cd Notate-RK3566
 ./gradlew assembleDebug
 ```
 
