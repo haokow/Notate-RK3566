@@ -10,6 +10,8 @@ import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.util.Log
 import android.view.View
+import com.alexdremov.notate.config.CanvasConfig
+import com.alexdremov.notate.model.StrokeType
 import com.alexdremov.notate.model.ToolType
 import com.alexdremov.notate.ui.input.PenInputHandler
 import com.onyx.android.sdk.data.note.TouchPoint
@@ -17,8 +19,10 @@ import com.yitoa.rk.handwriting3.HandWritingEvent
 import com.yitoa.rk.handwriting3.RKHandWritingListener
 import com.yitoa.rk.handwriting3.RKHandWritingManager
 import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * Bridges Yunsi Zhixue / Rockchip RK3566 hardware direct-drawing driver (RKHandWritingManager)
@@ -32,6 +36,7 @@ class RkStylusBridge(
     private val context: Context,
     private val hostView: View,
     private val penInputHandler: PenInputHandler,
+    private val scaleProvider: () -> Float = { penInputHandler.getCurrentScale() },
 ) {
     companion object {
         private const val TAG = "RkStylusBridge"
@@ -47,6 +52,8 @@ class RkStylusBridge(
     private var isDrawingStroke = false
     private var curX = 0f
     private var curY = 0f
+    private var lastEventTimeMs = 0L
+    private var smoothedPressure = 0.5f
     private var maxObservedPressure = 1.0f
 
     private val previewPath = Path()
@@ -212,6 +219,11 @@ class RkStylusBridge(
                 isDrawingStroke = true
                 curX = x
                 curY = y
+                lastEventTimeMs = now
+                smoothedPressure = normP
+                val tool = penInputHandler.getCurrentTool()
+                val liveScale = scaleProvider()
+                Log.d(TAG, "StrokeDOWN style=${tool.strokeType} toolW=${tool.width} scale=$liveScale rawP=${event.pressure} normP=$normP")
                 try {
                     penInputHandler.onBeginRawDrawing(isEraser, tp)
                 } catch (t: Throwable) {
@@ -224,13 +236,37 @@ class RkStylusBridge(
                     // Ignore stray move events without an active ACTION_DOWN
                     return
                 }
-                // 1. Hardware 0-latency live preview
+                // 1. Hardware 0-latency live preview (matching Notate's exact per-brush width & live viewport scale)
                 val tool = penInputHandler.getCurrentTool()
                 if (!isEraser && tool.type != ToolType.ERASER && tool.type != ToolType.SELECT) {
-                    val scale = penInputHandler.getCurrentScale()
-                    val strokeW = (tool.width * scale * (0.5f + normP)).coerceAtLeast(1.5f)
-                    val color = tool.color
-                    drawPreviewSegment(x, y, strokeW, color)
+                    val scale = scaleProvider().coerceAtLeast(0.01f)
+                    val dt = (now - lastEventTimeMs).coerceAtLeast(1L)
+                    val worldDist = hypot(x - curX, y - curY) / scale
+                    val normVelocity = ((worldDist / dt) / 2.0f).coerceIn(0f, 1f)
+                    smoothedPressure =
+                        smoothedPressure * (1f - CanvasConfig.FOUNTAIN_PRESSURE_SMOOTHING_FACTOR) +
+                            normP * CanvasConfig.FOUNTAIN_PRESSURE_SMOOTHING_FACTOR
+
+                    val worldWidth =
+                        when (tool.strokeType) {
+                            StrokeType.FOUNTAIN -> {
+                                val base = tool.width * CanvasConfig.FOUNTAIN_BASE_WIDTH_MULTIPLIER
+                                val pFactor = smoothedPressure.pow(CanvasConfig.FOUNTAIN_PRESSURE_POWER_EXPONENT)
+                                val vFactor = (1.0f - (normVelocity * CanvasConfig.FOUNTAIN_VELOCITY_INFLUENCE)).coerceIn(0.2f, 1.0f)
+                                (base * pFactor * vFactor).coerceAtLeast(CanvasConfig.FOUNTAIN_MIN_WIDTH)
+                            }
+                            StrokeType.BALLPOINT -> {
+                                tool.width * (0.8f + 0.2f * normP)
+                            }
+                            StrokeType.FINELINER, StrokeType.HIGHLIGHTER, StrokeType.DASH -> {
+                                tool.width
+                            }
+                            StrokeType.BRUSH, StrokeType.CHARCOAL -> {
+                                tool.width * (0.5f + 0.7f * smoothedPressure)
+                            }
+                        }
+                    val screenStrokeW = (worldWidth * scale).coerceAtLeast(1.0f)
+                    drawPreviewSegment(x, y, screenStrokeW, tool.color)
                 }
                 // 2. Forward to Notate vector stroke builder
                 try {
@@ -240,6 +276,7 @@ class RkStylusBridge(
                 }
                 curX = x
                 curY = y
+                lastEventTimeMs = now
             }
 
             HandWritingEvent.ACTION_UP -> {

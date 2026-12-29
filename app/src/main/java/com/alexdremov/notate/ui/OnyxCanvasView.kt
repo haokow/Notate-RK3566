@@ -710,6 +710,7 @@ class OnyxCanvasView
             matrix.postTranslate(data.offsetX, data.offsetY)
             viewportInteractor.setScale(data.zoomLevel)
             viewportInteractor.setCanvasWidth(data.pageWidth)
+            penInputHandler.setScale(data.zoomLevel)
 
             canvasRenderer.updateLayoutStrategy()
             canvasRenderer.clearTiles()
@@ -890,7 +891,12 @@ class OnyxCanvasView
             if (!com.alexdremov.notate.rk.OnyxCompat.isOnyxDevice) {
                 if (rkStylusBridge == null) {
                     rkStylusBridge =
-                        com.alexdremov.notate.rk.RkStylusBridge(context, this, penInputHandler).apply {
+                        com.alexdremov.notate.rk.RkStylusBridge(
+                            context = context,
+                            hostView = this,
+                            penInputHandler = penInputHandler,
+                            scaleProvider = { viewportInteractor.getCurrentScale() },
+                        ).apply {
                             start()
                             if (width > 0 && height > 0) {
                                 onSizeChanged(width, height)
