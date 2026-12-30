@@ -8,6 +8,16 @@
 
 ---
 
+## 📦 下载安装
+
+前往 [GitHub Releases](https://github.com/haokow/Notate-RK3566/releases/latest) 获取最新安装包：
+
+- **直接下载（v1.0.0）**：[Notate-RK3566-v1.0.0-debug.apk](https://github.com/haokow/Notate-RK3566/releases/download/v1.0.0-rk3566/Notate-RK3566-v1.0.0-debug.apk)（约 64 MB）
+- **SHA-256**：`51c848c259e6cc58592e8d202c0c5e20d966c564ccabfcb02b41e2733c25f73c`
+- **适用设备**：云思智学电纸书（RK3566 / Android 11），包名 `com.alexdremov.notate.yunmo`，可与原版「云墨」并存安装、互不覆盖。
+
+---
+
 ## ✨ 本分支核心适配与新增功能
 
 | 模块 | 说明 |
